@@ -10,6 +10,7 @@ import (
 	"github.com/sagernet/sing-box/common/interrupt"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/log"
+	"github.com/sagernet/sing-box/nekoutils"
 	"github.com/sagernet/sing-box/option"
 	tun "github.com/sagernet/sing-tun"
 	"github.com/sagernet/sing/common"
@@ -137,6 +138,13 @@ func (s *Selector) SelectOutbound(tag string) bool {
 		}
 	}
 	s.interruptGroup.Interrupt(s.interruptExternalConnections)
+	// NekoBox modification: notify Android UI when proxy is switched via
+	// external API (e.g. Clash Dashboard web UI), so the app can update
+	// the currently selected proxy display.
+	// NekoBox: notify Android UI when proxy is switched via external API
+	if nekoutils.Selector_OnProxySelected != nil {
+		nekoutils.Selector_OnProxySelected(s.Tag(), tag)
+	}
 	return true
 }
 

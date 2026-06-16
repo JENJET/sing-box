@@ -108,10 +108,16 @@ func NewDefault(ctx context.Context, options option.DialerOptions) (*DefaultDial
 				if networkFallbackDelay == 0 && defaultOptions.FallbackDelay != 0 {
 					networkFallbackDelay = defaultOptions.FallbackDelay
 				}
-				if networkStrategy == nil {
-					networkStrategy = common.Ptr(C.NetworkStrategyDefault)
-					defaultNetworkStrategy = true
-				}
+				// Upstream would auto-set NetworkStrategyDefault here when no strategy was specified:
+				//   if networkStrategy == nil {
+				//       networkStrategy = common.Ptr(C.NetworkStrategyDefault)
+				//       defaultNetworkStrategy = true
+				//   }
+				// NekoBox: removed this fallback because on Android the default interface is TUN.
+				// Binding direct outbound connections to TUN causes traffic to loop back
+				// into sing-box, breaking DNS resolution and other direct connections.
+				// Keeping networkStrategy = nil lets DialContext skip interface selection
+				// and use the direct-dial path instead.
 				bindFunc := networkManager.ProtectFunc()
 				dialer.Control = control.Append(dialer.Control, bindFunc)
 				listener.Control = control.Append(listener.Control, bindFunc)

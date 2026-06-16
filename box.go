@@ -131,12 +131,18 @@ func New(options Options) (*Box, error) {
 	var needCacheFile bool
 	var needClashAPI bool
 	var needV2RayAPI bool
-	if experimentalOptions.CacheFile != nil && experimentalOptions.CacheFile.Enabled || options.PlatformLogWriter != nil {
+	// Upstream:   if experimentalOptions.CacheFile != nil && experimentalOptions.CacheFile.Enabled || options.PlatformLogWriter != nil {
+	if experimentalOptions.CacheFile != nil && experimentalOptions.CacheFile.Enabled {
 		needCacheFile = true
 	}
-	if experimentalOptions.ClashAPI != nil || options.PlatformLogWriter != nil {
+	// Upstream:   if experimentalOptions.ClashAPI != nil || options.PlatformLogWriter != nil {
+	if experimentalOptions.ClashAPI != nil {
 		needClashAPI = true
 	}
+	// NekoBox: removed `|| options.PlatformLogWriter != nil` from both conditions.
+	// PlatformLogWriter is always non-nil on Android (for log capture). The original
+	// logic would treat any non-nil PlatformLogWriter as a signal to enable cache
+	// file and Clash API, which are unnecessary on mobile.
 	if experimentalOptions.V2RayAPI != nil && experimentalOptions.V2RayAPI.Listen != "" {
 		needV2RayAPI = true
 	}
@@ -235,7 +241,6 @@ func New(options Options) (*Box, error) {
 		}
 		endpointCtx := ctx
 		if tag != "" {
-			// TODO: remove this
 			endpointCtx = adapter.WithContext(endpointCtx, &adapter.InboundContext{
 				Outbound: tag,
 			})
@@ -280,7 +285,6 @@ func New(options Options) (*Box, error) {
 		}
 		outboundCtx := ctx
 		if tag != "" {
-			// TODO: remove this
 			outboundCtx = adapter.WithContext(outboundCtx, &adapter.InboundContext{
 				Outbound: tag,
 			})
@@ -403,7 +407,6 @@ func New(options Options) (*Box, error) {
 func (s *Box) PreStart() error {
 	err := s.preStart()
 	if err != nil {
-		// TODO: remove catch error
 		defer func() {
 			v := recover()
 			if v != nil {
@@ -422,7 +425,6 @@ func (s *Box) PreStart() error {
 func (s *Box) Start() error {
 	err := s.start()
 	if err != nil {
-		// TODO: remove catch error
 		defer func() {
 			v := recover()
 			if v != nil {

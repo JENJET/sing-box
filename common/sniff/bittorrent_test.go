@@ -26,7 +26,7 @@ func TestSniffBittorrent(t *testing.T) {
 		pkt, err := hex.DecodeString(pkt)
 		require.NoError(t, err)
 		var metadata adapter.InboundContext
-		err = sniff.BitTorrent(context.TODO(), &metadata, bytes.NewReader(pkt))
+		err = sniff.BitTorrent(context.Background(), &metadata, bytes.NewReader(pkt))
 		require.NoError(t, err)
 		require.Equal(t, C.ProtocolBitTorrent, metadata.Protocol)
 	}
@@ -38,7 +38,7 @@ func TestSniffIncompleteBittorrent(t *testing.T) {
 	pkt, err := hex.DecodeString("13426974546f7272656e74")
 	require.NoError(t, err)
 	var metadata adapter.InboundContext
-	err = sniff.BitTorrent(context.TODO(), &metadata, bytes.NewReader(pkt))
+	err = sniff.BitTorrent(context.Background(), &metadata, bytes.NewReader(pkt))
 	require.ErrorIs(t, err, sniff.ErrNeedMoreData)
 }
 
@@ -48,7 +48,7 @@ func TestSniffNotBittorrent(t *testing.T) {
 	pkt, err := hex.DecodeString("13426974546f7272656e75")
 	require.NoError(t, err)
 	var metadata adapter.InboundContext
-	err = sniff.BitTorrent(context.TODO(), &metadata, bytes.NewReader(pkt))
+	err = sniff.BitTorrent(context.Background(), &metadata, bytes.NewReader(pkt))
 	require.NotEmpty(t, err)
 	require.NotErrorIs(t, err, sniff.ErrNeedMoreData)
 }
@@ -67,7 +67,7 @@ func TestSniffUTP(t *testing.T) {
 		pkt, err := hex.DecodeString(pkt)
 		require.NoError(t, err)
 		var metadata adapter.InboundContext
-		err = sniff.UTP(context.TODO(), &metadata, pkt)
+		err = sniff.UTP(context.Background(), &metadata, pkt)
 		require.NoError(t, err)
 		require.Equal(t, C.ProtocolBitTorrent, metadata.Protocol)
 	}
@@ -87,7 +87,7 @@ func TestSniffUDPTracker(t *testing.T) {
 		require.NoError(t, err)
 
 		var metadata adapter.InboundContext
-		err = sniff.UDPTracker(context.TODO(), &metadata, pkt)
+		err = sniff.UDPTracker(context.Background(), &metadata, pkt)
 		require.NoError(t, err)
 		require.Equal(t, C.ProtocolBitTorrent, metadata.Protocol)
 	}
@@ -104,7 +104,7 @@ func TestSniffNotUTP(t *testing.T) {
 		require.NoError(t, err)
 
 		var metadata adapter.InboundContext
-		err = sniff.UTP(context.TODO(), &metadata, pkt)
+		err = sniff.UTP(context.Background(), &metadata, pkt)
 		require.Error(t, err)
 	}
 }
